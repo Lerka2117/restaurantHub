@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: restauranthub-lab7
+    runtime: docker
+    plan: free
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        fromDatabase:
+          name: restauranthub-lab7-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: restauranthub-lab7-db
+          property: password
+databases:
+  - name: restauranthub-lab7-db
+    databaseName: restauranthub
+    plan: free
+    ipAllowList: []
