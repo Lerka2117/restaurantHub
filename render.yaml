@@ -6,8 +6,10 @@ services:
     autoDeployTrigger: checksPass
     healthCheckPath: /api/v1/health
     envVars:
-      - key: DB_URL
-        sync: false
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: restauranthub-lab7-db
+          property: connectionString
       - key: DB_USER
         fromDatabase:
           name: restauranthub-lab7-db
@@ -19,5 +21,6 @@ services:
 databases:
   - name: restauranthub-lab7-db
     databaseName: restauranthub
+    postgresMajorVersion: "17"
     plan: free
     ipAllowList: []
