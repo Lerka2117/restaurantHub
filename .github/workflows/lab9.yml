@@ -34,15 +34,16 @@ jobs:
             mcr.microsoft.com/playwright:v1.58.2-noble node docker-run.js
       - name: k6 smoke
         run: |
-          mkdir -p tests/artifacts
           set -o pipefail
           docker run --rm --network restauranthub-lab9_default -i -e BASE_URL=http://app:8080 \
-            grafana/k6:1.6.1 run - < tests/menu-smoke.js | tee tests/artifacts/k6.log
+            grafana/k6:1.6.1 run - < tests/menu-smoke.js 2>&1 | tee k6.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-reports
-          path: tests/artifacts/
+          path: |
+            tests/artifacts/
+            k6.log
       - name: Export verified release image
         run: docker save restauranthub-lab9-app -o restauranthub-lab9.tar
       - uses: actions/upload-artifact@v4

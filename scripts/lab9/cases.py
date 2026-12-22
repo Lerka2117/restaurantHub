@@ -57,10 +57,10 @@ files = {'01':'regression','02':'regression','03':'regression',
          **{f'{i:02}':'mobile' for i in range(37,41)},'41':'visual','42':'visual'}
 out=Path('docs/lab9')
 with (out/'cases.csv').open('w',encoding='utf-8-sig',newline='') as f:
- w=csv.writer(f);w.writerow(['Кейс','Требование','Техника','Шаги','Ожидаемо'])
+ w=csv.writer(f,lineterminator="\n");w.writerow(['Кейс','Требование','Техника','Шаги','Ожидаемо'])
  for n,req,tech,steps,expected in rows:
   w.writerow(['TC-'+n,req,tech,steps,expected])
 with (out/'traceability.csv').open('w',encoding='utf-8-sig',newline='') as f:
- w=csv.writer(f);w.writerow(['Требование','Кейс','UI авто','Файл','Связанный API-набор'])
+ w=csv.writer(f,lineterminator="\n");w.writerow(['Требование','Кейс','UI авто','Файл','Связанный API-набор'])
  for n,req,*_ in rows:
   w.writerow([req,'TC-'+n,'UI-'+n,files.get(n,'ui')+'.spec.js',', '.join('API-'+x for x in api.get(req,'').split())])
