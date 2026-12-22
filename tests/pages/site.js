@@ -34,7 +34,7 @@ class Menu extends Site {
     this.next=this.main.getByRole('button',{name:'Следующая страница'});
     this.previous=this.main.getByRole('button',{name:'Предыдущая страница'});
   }
-  dish(name) {return this.cards.filter({has:this.heading(name)});}
+  dish(name) {return this.cards.filter({has:this.page.getByRole('heading',{name,exact:true})});}
   add(name) {return this.main.getByRole('button',{name:'В корзину: '+name,exact:true});}
 }
 class Cart extends Site {
@@ -48,7 +48,7 @@ class Cart extends Site {
   }
 }
 class Orders extends Site {
-  article(id) {return this.main.getByRole('article').filter({has:this.heading('Заказ №'+id)});}
+  article(id) {return this.main.getByRole('article').filter({has:this.page.getByRole('heading',{name:'Заказ №'+id,exact:true})});}
   button(id,name) {return this.article(id).getByRole('button',{name,exact:true});}
   reason(id) {return this.article(id).getByLabel('Причина отмены заказа №'+id);}
 }
@@ -61,6 +61,6 @@ class Operations extends Site {
     await form.getByRole('button',{name:'Сохранить'}).click();
     return this;
   }
-  item(name) {return this.main.getByRole('article').filter({has:this.heading(name)});}
+  item(name) {return this.main.getByRole('article').filter({has:this.page.getByRole('heading',{name,exact:true})});}
 }
 module.exports={Site,Account,Menu,Cart,Orders,Operations};
