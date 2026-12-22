@@ -20,10 +20,9 @@ jobs:
       - run: docker compose up -d --wait --build
       - run: curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8089/api/v1/health
       - run: npm ci --prefix tests
-      - run: npx playwright install --with-deps chromium firefox
-        working-directory: tests
-      - run: npm test -- --project=chromium
-        working-directory: tests
+      - name: Run browser regressions
+        run: |
+          docker run --rm --network restauranthub-lab9_default             -v "$GITHUB_WORKSPACE/tests:/qa" -w /qa -e CI=true             -e BASE_URL=http://app:8080 mcr.microsoft.com/playwright:v1.58.2-noble             npx playwright test --project=chromium
       - uses: actions/upload-artifact@v4
         if: always()
         with:
