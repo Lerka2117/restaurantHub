@@ -10,8 +10,8 @@ from psycopg import connect
 from psycopg.rows import dict_row
 
 mcp = FastMCP("RestaurantHub")
-DSN = os.getenv("RH_POSTGRES_DSN", "postgresql://restauranthub:local-development@127.0.0.1:5548/restauranthub")
-BASE = os.getenv("RH_API_URL", "http://127.0.0.1:8088/api/v1").rstrip("/")
+DSN = os.getenv("RH_POSTGRES_DSN", "postgresql://restauranthub:local-development@127.0.0.1:5549/restauranthub")
+BASE = os.getenv("RH_API_URL", "http://127.0.0.1:8089/api/v1").rstrip("/")
 TOKEN = os.getenv("RH_ACCESS_TOKEN")
 
 
