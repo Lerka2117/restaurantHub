@@ -1,0 +1,47 @@
+﻿Требование,Кейс,UI авто,Файл,Связанный API-набор
+Доступ,TC-01,UI-01,regression.spec.js,"API-11, API-12, API-13"
+Корзина,TC-02,UI-02,regression.spec.js,
+Отмена,TC-03,UI-03,regression.spec.js,
+Аккаунт,TC-04,UI-04,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-05,UI-05,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-06,UI-06,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-07,UI-07,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-08,UI-08,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-09,UI-09,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-10,UI-10,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-11,UI-11,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-12,UI-12,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-13,UI-13,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-14,UI-14,ui.spec.js,"API-02, API-11, API-12"
+Каталог,TC-15,UI-15,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-16,UI-16,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-17,UI-17,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-18,UI-18,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-19,UI-19,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-20,UI-20,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-21,UI-21,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Каталог,TC-22,UI-22,ui.spec.js,"API-01, API-03, API-04, API-05, API-06, API-07, API-08, API-09, API-10"
+Доступ,TC-23,UI-23,ui.spec.js,"API-11, API-12, API-13"
+Доступ,TC-24,UI-24,ui.spec.js,"API-11, API-12, API-13"
+Корзина,TC-25,UI-25,ui.spec.js,
+Корзина,TC-26,UI-26,ui.spec.js,
+Корзина,TC-27,UI-27,ui.spec.js,
+Корзина,TC-28,UI-28,ui.spec.js,
+Заказы,TC-29,UI-29,ui.spec.js,API-15
+Заказы,TC-30,UI-30,ui.spec.js,API-15
+Заказы,TC-31,UI-31,ui.spec.js,API-15
+Отмена,TC-32,UI-32,ui.spec.js,
+Заказы,TC-33,UI-33,ui.spec.js,API-15
+Администрирование,TC-34,UI-34,ui.spec.js,"API-13, API-14"
+Доступность,TC-35,UI-35,ui.spec.js,
+Доступность,TC-36,UI-36,ui.spec.js,
+PWA,TC-37,UI-37,mobile.spec.js,
+PWA,TC-38,UI-38,mobile.spec.js,
+PWA,TC-39,UI-39,mobile.spec.js,
+Доступность,TC-40,UI-40,mobile.spec.js,
+Интерфейс,TC-41,UI-41,visual.spec.js,
+Интерфейс,TC-42,UI-42,visual.spec.js,
+Аккаунт,TC-43,UI-43,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-44,UI-44,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-45,UI-45,ui.spec.js,"API-02, API-11, API-12"
+Аккаунт,TC-46,UI-46,ui.spec.js,"API-02, API-11, API-12"

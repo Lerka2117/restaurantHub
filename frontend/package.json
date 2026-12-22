@@ -10,7 +10,8 @@
     "dev": "vite --host 127.0.0.1",
     "lint": "eslint . --max-warnings 0",
     "test": "node --test",
-    "build": "npm run lint && npm test && vite build"
+    "build": "npm run lint && npm test && vite build",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/api.js --test-coverage-lines=60 --test-coverage-functions=60 --test-coverage-branches=60"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -56,7 +56,7 @@ class Operations extends Site {
   form(title) {return this.main.getByRole('form',{name:title});}
   async create(name) {
     const form=this.form('Новое блюдо');
-    for (const [label,value] of [['Название',name],['ID категории','1'],['ID ресторана','1'],['Состав','Учебный состав'],['Цена, BYN','6.25']])
+    for (const [label,value] of [['Название',name],['ID категории','1'],['ID ресторана','2'],['Состав','Учебный состав'],['Цена, BYN','6.25']])
       await form.getByLabel(label,{exact:true}).fill(value);
     await form.getByRole('button',{name:'Сохранить'}).click();
     return this;

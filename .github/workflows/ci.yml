@@ -1,5 +1,9 @@
 name: RestaurantHub CI
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [lab9]
+  pull_request:
+    branches-ignore: [lab9]
 permissions:
   contents: read
 

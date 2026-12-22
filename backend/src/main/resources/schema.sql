@@ -85,3 +85,5 @@ CREATE TABLE IF NOT EXISTS customer_session (
     expires_at TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS customer_session_expiry ON customer_session(expires_at);
+
+ALTER TABLE menu_item ADD COLUMN IF NOT EXISTS archived BOOLEAN NOT NULL DEFAULT FALSE;

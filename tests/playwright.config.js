@@ -17,8 +17,8 @@ module.exports = defineConfig({
     video:'retain-on-failure', reducedMotion:'reduce', locale:'ru-BY'},
   projects: [
     {name:'api',testMatch:'api.spec.js'},
-    {name:'chromium',testIgnore:/api|visual/,use:{browserName:'chromium',viewport:{width:1440,height:900}}},
-    {name:'firefox',testIgnore:/api|visual/,use:{browserName:'firefox',viewport:{width:1440,height:900}}},
+    {name:'chromium',testIgnore:/api|visual|mobile/,use:{browserName:'chromium',viewport:{width:1440,height:900}}},
+    {name:'firefox',testIgnore:/api|visual|mobile/,use:{browserName:'firefox',viewport:{width:1440,height:900}}},
     {name:'mobile',testMatch:'mobile.spec.js',use:{...devices['iPhone SE'],defaultBrowserType:'chromium',browserName:'chromium',viewport:{width:375,height:812}}},
     {name:'visual',testMatch:'visual.spec.js',use:{browserName:'chromium',viewport:{width:1440,height:900},colorScheme:'light'}},
   ],

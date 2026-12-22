@@ -76,8 +76,10 @@ class ApiController {
     @GetMapping("/menu")
     List<Catalog.Dish> menu(@RequestParam long restaurantId, @RequestParam(required = false) String q,
                            @RequestParam(required = false) Long categoryId,
-                           @RequestParam(required = false) BigDecimal maxPrice) {
-        return catalog.list(restaurantId, q, categoryId, maxPrice);
+                           @RequestParam(required = false) BigDecimal maxPrice,
+                           @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size,
+                           @RequestParam(required = false) String sort) {
+        return catalog.list(restaurantId, q, categoryId, maxPrice, page, size, sort);
     }
 
     @GetMapping("/menu/{id}")

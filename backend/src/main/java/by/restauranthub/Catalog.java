@@ -20,7 +20,7 @@ class Catalog {
         FROM menu_item m JOIN dish d ON d.id = m.dish_id
         JOIN category c ON c.id = d.category_id
         JOIN restaurant r ON r.id = m.restaurant_id
-        WHERE r.published
+        WHERE r.published AND NOT m.archived
         """;
     private static final RowMapper<Dish> DISH = (row, n) -> new Dish(row.getLong("id"),
         row.getLong("restaurant_id"), row.getLong("category_id"), row.getString("category"),
@@ -46,6 +46,20 @@ class Catalog {
     }
 
     List<Dish> list(long restaurantId, String search, Long categoryId, BigDecimal maxPrice) {
+        return list(restaurantId, search, categoryId, maxPrice, null, null, null);
+    }
+
+    List<Dish> list(long restaurantId, String search, Long categoryId, BigDecimal maxPrice,
+                    Integer page, Integer size, String sort) {
+        if ((page != null && page < 1) || (size != null && (size < 1 || size > 100))) {
+            throw new ApiFailure(422, "Страница начинается с 1, размер от 1 до 100");
+        }
+        String order = switch (sort == null ? "default" : sort) {
+            case "default" -> "m.id";
+            case "price-asc" -> "m.price ASC, m.id";
+            case "price-desc" -> "m.price DESC, m.id";
+            default -> throw new ApiFailure(400, "Неизвестный порядок сортировки");
+        };
         if ((search != null && search.length() > 150) || (categoryId != null && categoryId < 1)
                 || (maxPrice != null && maxPrice.signum() < 0)) {
             throw new ApiFailure(400, "Недопустимый фильтр меню");
@@ -66,7 +80,14 @@ class Catalog {
             sql.append(" AND m.price <= ?");
             params.add(maxPrice);
         }
-        return db.query(sql.append(" ORDER BY m.id").toString(), DISH, params.toArray());
+        sql.append(" ORDER BY ").append(order);
+        if (page != null || size != null) {
+            int limit = size == null ? 20 : size;
+            sql.append(" LIMIT ? OFFSET ?");
+            params.add(limit);
+            params.add(((long) (page == null ? 1 : page) - 1) * limit);
+        }
+        return db.query(sql.toString(), DISH, params.toArray());
     }
 
     Dish detail(long id) {

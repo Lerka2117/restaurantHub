@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -100,8 +101,26 @@ class OperationsController {
     Map<String,Object> editDish(@RequestHeader(value=AUTH,required=false) String token,
                                 @PathVariable long id, @Valid @RequestBody EditDish input) {
         accounts.require(token, "ADMIN");
-        found(db.update("UPDATE menu_item SET price=?,available=? WHERE id=?",input.price(),input.available(),id));
+        found(db.update("UPDATE menu_item SET price=?,available=? WHERE id=? AND NOT archived",input.price(),input.available(),id));
         return Map.of("id",id,"price",input.price(),"available",input.available());
+    }
+
+    record ManagedDish(long id, String name, java.math.BigDecimal price) {}
+
+    @GetMapping("/admin/menu")
+    List<ManagedDish> managedMenu(@RequestHeader(value=AUTH,required=false) String token) {
+        accounts.require(token, "ADMIN");
+        return db.query("""
+            SELECT m.id,d.name,m.price FROM menu_item m JOIN dish d ON d.id=m.dish_id
+            WHERE NOT m.archived ORDER BY m.id DESC
+            """, (row,n)->new ManagedDish(row.getLong(1),row.getString(2),row.getBigDecimal(3)));
+    }
+
+    @DeleteMapping("/admin/menu/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void archiveDish(@RequestHeader(value=AUTH,required=false) String token, @PathVariable long id) {
+        accounts.require(token, "ADMIN");
+        found(db.update("UPDATE menu_item SET archived=true, available=false WHERE id=?", id));
     }
 
     @GetMapping("/staff/orders")

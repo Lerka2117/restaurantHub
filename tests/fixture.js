@@ -1,5 +1,6 @@
 const {test: base, expect} = require('@playwright/test');
 const {randomUUID} = require('node:crypto');
+const {pool,removeAccount}=require('./database');
 const prefix = '/api/v1';
 const credentials = (password = process.env.QA_PASSWORD || 'Library9Example') =>
   ({email:`qa-${randomUUID()}@example.test`, password});
@@ -27,7 +28,14 @@ const test=base.extend({
   buyer: async ({request},use) => {
     const account=await customer(request);
     try { await use(account); }
-    finally { await request.post(prefix+'/auth/logout',{headers:auth(account.token)}); }
+    finally { await removeAccount(account.email); }
+  },
+  administrator: async ({request},use) => {
+    const account=await customer(request);
+    try {
+      await pool.query("UPDATE customer SET role='ADMIN' WHERE email=$1",[account.email]);
+      await use(account);
+    } finally { await removeAccount(account.email); }
   },
   signed: async ({page,buyer},use) => {
     await page.addInitScript(token => {

@@ -2,15 +2,15 @@
   "openapi": "3.0.3",
   "info": {
     "title": "RestaurantHub API",
-    "version": "0.8.0",
-    "description": "RestaurantHub ЛР №8. Самовывоз, управление меню и ресторанами, очередь заказов и аналитика. Оплата учебная."
+    "version": "0.9.0",
+    "description": "RestaurantHub ЛР №9. Самовывоз, управление меню и ресторанами, очередь заказов и аналитика. Оплата учебная."
   },
   "servers": [
     {
       "url": "/api/v1"
     },
     {
-      "url": "http://localhost:8080/api/v1"
+      "url": "http://localhost:8089/api/v1"
     }
   ],
   "paths": {
@@ -306,6 +306,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Числовой параметр пагинации вне разрешённого диапазона"
           }
         },
         "parameters": [
@@ -339,6 +342,38 @@
             "required": false,
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default",
+                "price-asc",
+                "price-desc"
+              ]
             }
           }
         ]
@@ -1829,6 +1864,26 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "Список действующих позиций для администратора",
+        "operationId": "managedMenu",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Активные позиции"
+          },
+          "401": {
+            "description": "Необходима сессия"
+          },
+          "403": {
+            "description": "Необходима роль администратора"
+          }
+        }
       }
     },
     "/admin/menu/{id}": {
@@ -1994,6 +2049,40 @@
                 "available": true
               }
             }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Архивировать позицию меню",
+        "operationId": "archiveMenuItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Архивировано или уже в архиве"
+          },
+          "401": {
+            "description": "Необходима сессия"
+          },
+          "403": {
+            "description": "Необходима роль администратора"
+          },
+          "404": {
+            "description": "Позиция не существует"
           }
         }
       }

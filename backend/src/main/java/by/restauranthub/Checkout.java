@@ -165,7 +165,7 @@ class Checkout {
 
     private List<Line> lines(long cartId) {
         return db.query("""
-            SELECT m.dish_id,i.quantity,m.price,m.available AND m.restaurant_id = c.restaurant_id
+            SELECT m.dish_id,i.quantity,m.price,m.available AND NOT m.archived AND m.restaurant_id = c.restaurant_id
             FROM cart_item i JOIN cart c ON c.id=i.cart_id JOIN menu_item m ON m.id=i.menu_item_id
             WHERE i.cart_id=?
             """, (row, n) -> new Line(row.getLong(1), row.getInt(2), row.getBigDecimal(3), row.getBoolean(4)), cartId);

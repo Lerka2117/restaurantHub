@@ -9,7 +9,7 @@ const fields = {
 };
 
 function EntityForm({ title, schema, onSubmit, busy }) {
-  return <form className="panel form" onSubmit={event => {
+  return <form aria-label={title} className="panel form" onSubmit={event => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
     for (const [key,,type] of schema) {
@@ -40,6 +40,15 @@ export function Operations({ profile, send, act, busy }) {
     return () => { active = false; };
   },[employee,send]);
   const admin = profile.role === 'ADMIN';
+  const [managed,setManaged]=useState([]);
+  const [deleteId,setDeleteId]=useState(null);
+  useEffect(()=>{
+    if (!admin) return;
+    let active=true;
+    send('/admin/menu').then(items=>{if(active)setManaged(items);})
+      .catch(()=>{if(active)setFailed(true);});
+    return ()=>{active=false;};
+  },[admin,send]);
   return <section className="screen">
     <h2>{employee ? 'Очередь ресторана' : 'Управление сетью'}</h2>
     {employee && <div className="stack">
@@ -65,14 +74,31 @@ export function Operations({ profile, send, act, busy }) {
         })} />
       <EntityForm title="Новое блюдо" schema={fields.dish} busy={busy} onSubmit={body => act(async () => {
         const response=await send('/admin/menu',{method:'POST',body});
+        setManaged(await send('/admin/menu'));
         setCreated('Добавлена позиция №' + response.id);
       })} />
       <EntityForm title="Изменить цену и открыть продажу" schema={[[ 'id','ID позиции','number' ],['price','Цена, BYN','price']]}
         busy={busy} onSubmit={({id,price}) => act(async () => {
           await send('/admin/menu/'+id,{method:'PUT',body:{price,available:true}});
+          setManaged(await send('/admin/menu'));
           setCreated('Позиция №' + id + ' обновлена');
         })} />
     </div>}
+    {admin && <section className="stack" aria-label="Позиции меню">
+      <h3>Позиции меню</h3>
+      {failed && <p role="alert">Не удалось загрузить позиции.</p>}
+      {managed.map(item=><article className="panel" key={item.id}>
+        <h4>{item.name}</h4><p>Позиция №{item.id} · {priceLabel(item.price)}</p>
+        {deleteId===item.id ? <div className="actions">
+          <button className="button" disabled={busy} onClick={()=>act(async()=>{
+            await send('/admin/menu/'+item.id,{method:'DELETE'});
+            setManaged(items=>items.filter(row=>row.id!==item.id));
+            setDeleteId(null);
+          })}>Подтвердить удаление</button>
+          <button className="button button--secondary" onClick={()=>setDeleteId(null)}>Оставить позицию</button>
+        </div> : <button className="button button--secondary" onClick={()=>setDeleteId(item.id)}>Удалить позицию</button>}
+      </article>)}
+    </section>}
     <p role="status">{created}</p>
     {!employee && <form className="panel form" onSubmit={event => {
       event.preventDefault();

@@ -91,7 +91,7 @@ function Cart({ cart, names, restaurants, change, clear, checkout, busy }) {
           <div className="actions">
             <button type="button" className="button button--secondary" aria-label="Убрать одну порцию" disabled={busy}
               onClick={()=>change(item.menuItemId,-1)}>−</button>
-            <button type="button" className="button button--secondary" aria-label="Добавить одну порцию" disabled={busy}
+            <button type="button" className="button button--secondary" aria-label="Добавить одну порцию" disabled={busy || item.quantity>=99}
               onClick={()=>change(item.menuItemId,1)}>+</button>
           </div>
         </div>)}
@@ -106,6 +106,7 @@ function Cart({ cart, names, restaurants, change, clear, checkout, busy }) {
 
 function Orders({ orders, restaurants, open, current, pay, cancel, busy }) {
   const [confirmation,setConfirmation]=useState(null);
+  const [reasonError,setReasonError]=useState(false);
   const active = current ? orders.find(o=>o.id===current) : null;
   return <section className="screen"><h2>Мои заказы</h2>
     {!orders.length && <p>Заказов пока нет.</p>}
@@ -117,14 +118,18 @@ function Orders({ orders, restaurants, open, current, pay, cancel, busy }) {
         <button className="button button--secondary" onClick={()=>open(order.id)} disabled={busy}>Проверить статус</button>
         {order.status==='PENDING_PAYMENT' && <button className="button" disabled={busy} onClick={()=>pay(order.id)}>Оплатить (демо)</button>}
         {['PENDING_PAYMENT','PAID'].includes(order.status) && <button className="button button--secondary" disabled={busy}
-          onClick={()=>setConfirmation(order.id)}>Отменить заказ</button>}
+          onClick={()=>{setReasonError(false);setConfirmation(order.id);}}>Отменить заказ</button>}
       </div>
       {active?.id===order.id && <p role="status">Актуальный статус: {orderLabels[active.status]}</p>}
       {confirmation===order.id && <form className="form" onSubmit={event=>{
         event.preventDefault();
-        cancel(order.id,new FormData(event.currentTarget).get('reason'),()=>setConfirmation(null));
+        const reason = new FormData(event.currentTarget).get('reason').trim();
+        if (!reason) {setReasonError(true);return;}
+        setReasonError(false);
+        cancel(order.id,reason,()=>setConfirmation(null));
       }}>
         <label>Причина отмены заказа №{order.id}<input name="reason" required maxLength={250} /></label>
+        {reasonError && <p role="alert">Укажите причину отмены.</p>}
         <div className="actions"><button className="button" disabled={busy}>Подтвердить отмену</button>
           <button type="button" className="button button--secondary" onClick={()=>setConfirmation(null)}>Оставить заказ</button></div>
       </form>}
@@ -157,6 +162,8 @@ function App() {
   const [current,setCurrent]=useState(null);
   const [choice,setChoice]=useState(0);
   const [search,setSearch]=useState('');
+  const [sort,setSort]=useState('default');
+  const [menuPage,setMenuPage]=useState(1);
   const [revision,setRevision]=useState(0);
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
@@ -171,8 +178,17 @@ function App() {
   const menu=useData(selected ? menuUrl(selected.id,search) : null,revision);
   const cartMenu=useData(cart?.items.length ? menuUrl(cart.restaurantId) : null,revision);
   const names=new Map((cartMenu.value ?? []).map(item=>[item.id,item.name]));
+  const orderedMenu = sort==='default' ? menu.value : menu.value?.toSorted((a,b)=>(
+    sort==='price-asc' ? a.price-b.price : b.price-a.price) || a.id-b.id);
+  const pageSize=3;
+  const lastMenuPage=Math.max(1,Math.ceil((orderedMenu?.length ?? 0)/pageSize));
+  const visiblePage=Math.min(menuPage,lastMenuPage);
   const customer=profile?.role==='CUSTOMER';
   const staff=Boolean(profile && !customer);
+
+  useEffect(()=>{
+    if (!checking && !profile && ['cart','orders','work'].includes(page)) go('account');
+  },[checking,profile,page]);
 
   const clearSession=useCallback(()=>{
     sessionStorage.removeItem('rh8-session');
@@ -288,18 +304,30 @@ function App() {
             {selected&&<p className="muted">{selected.address} · {selected.hours}</p>}</div>
             <div className="filters"><label htmlFor="restaurant">Ресторан</label>
               <select id="restaurant" value={selected?.id ?? ''} disabled={!restaurants.length}
-                onChange={e=>setChoice(Number(e.target.value))}>
+                onChange={e=>{setChoice(Number(e.target.value));setMenuPage(1);}}>
                 {!restaurants.length&&<option value="">Ресторан не выбран</option>}
                 {restaurants.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
               <label htmlFor="dish-search">Название блюда</label>
-              <input id="dish-search" type="search" value={search} maxLength={150} placeholder="Например, салат" onChange={e=>setSearch(e.target.value)} />
+              <input id="dish-search" type="search" value={search} maxLength={150} placeholder="Например, салат" onChange={e=>{setSearch(e.target.value);setMenuPage(1);}} />
+              <label htmlFor="menu-sort">Сортировка</label>
+              <select id="menu-sort" value={sort} onChange={e=>{setSort(e.target.value);setMenuPage(1);}}>
+                <option value="default">По умолчанию</option><option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+              </select>
             </div></div>
           {(restaurantState.error || menu.error) && <div className="feedback feedback--error" role="alert"><p>Каталог недоступен.</p>
             <button className="button" onClick={()=>setRevision(revision+1)}>Повторить</button></div>}
           {!restaurantState.error&&!menu.error&&!menu.value&&<p role="status">{restaurantState.value?.length===0?'Нет ресторанов.':'Загружаем меню…'}</p>}
           {menu.value?.length===0&&<p role="status">Блюда по этому запросу не найдены.</p>}
-          <div className="grid">{menu.value?.map(item=><Dish key={item.id} item={item} add={add} busy={busy}/>)}</div>
+          <div className="grid">{orderedMenu?.slice((visiblePage-1)*pageSize,visiblePage*pageSize).map(item=><Dish key={item.id} item={item} add={add} busy={busy}/>)}</div>
+          {lastMenuPage>1 && <nav className="actions" aria-label="Страницы каталога">
+            <button type="button" className="button button--secondary" disabled={visiblePage===1}
+              onClick={()=>setMenuPage(visiblePage-1)}>Предыдущая страница</button>
+            <span aria-live="polite">Страница {visiblePage} из {lastMenuPage}</span>
+            <button type="button" className="button button--secondary" disabled={visiblePage===lastMenuPage}
+              onClick={()=>setMenuPage(visiblePage+1)}>Следующая страница</button>
+          </nav>}
         </section>
       </>}
       {page==='account' && (checking?<p role="status">Проверяем сессию…</p>:<Account profile={profile} busy={busy} login={login}

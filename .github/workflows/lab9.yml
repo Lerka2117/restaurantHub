@@ -14,19 +14,40 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/package-lock.json
       - run: npm ci --prefix frontend
       - run: npm --prefix frontend run lint
-      - run: npm --prefix frontend test
+      - run: npm --prefix frontend run coverage
+      - run: python3 -m py_compile mcp/server.py
       - run: docker compose up -d --wait --build
       - run: curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8089/api/v1/health
       - run: npm ci --prefix tests
-      - name: Run browser regressions
+      - name: Run Playwright matrix, API, accessibility and visual comparison
         run: |
-          docker run --rm --network restauranthub-lab9_default             -v "$GITHUB_WORKSPACE/tests:/qa" -w /qa -e CI=true             -e BASE_URL=http://app:8080 mcr.microsoft.com/playwright:v1.58.2-noble             npx playwright test --project=chromium
+          docker run --rm --network restauranthub-lab9_default \
+            -v "$GITHUB_WORKSPACE/tests:/qa" -w /qa -e CI=true \
+            -e UPSTREAM=http://app:8080 \
+            -e QA_DSN=postgresql://restauranthub:local-development@db:5432/restauranthub \
+            mcr.microsoft.com/playwright:v1.58.2-noble node docker-run.js
+      - name: k6 smoke
+        run: |
+          mkdir -p tests/artifacts
+          set -o pipefail
+          docker run --rm --network restauranthub-lab9_default -i -e BASE_URL=http://app:8080 \
+            grafana/k6:1.6.1 run - < tests/menu-smoke.js | tee tests/artifacts/k6.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-reports
           path: tests/artifacts/
+      - name: Export verified release image
+        run: docker save restauranthub-lab9-app -o restauranthub-lab9.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurant-hub-lab9-image
+          path: restauranthub-lab9.tar
       - run: docker compose down -v
         if: always()
