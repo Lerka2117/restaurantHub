@@ -16,3 +16,12 @@ test('omits empty queries', () => {
 test('formats a price with two decimal places', () => {
   assert.match(priceLabel(14.5), /14[,.]50/);
 });
+
+test('changes quantities without mutating the server snapshot', async () => {
+  const { changeQuantity } = await import('./api.js');
+  const previous = [{menuItemId: 1, quantity: 1}];
+  assert.deepEqual(changeQuantity(previous, 1, -1), []);
+  assert.deepEqual(changeQuantity(previous, 2, 1), [...previous, {menuItemId: 2, quantity: 1}]);
+  assert.equal(previous[0].quantity, 1);
+  assert.throws(() => changeQuantity([{menuItemId: 1, quantity: 99}], 1, 1));
+});

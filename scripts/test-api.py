@@ -33,7 +33,7 @@ class API(unittest.TestCase):
             return payload
 
     def account(self):
-        credentials = {'email': f'lab7-{uuid4().hex}@example.test', 'password': 'lab7-fixture-pass'}
+        credentials = {'email': f'lab8-{uuid4().hex}@example.test', 'password': 'lab8-fixture-pass'}
         self.assertEqual(self.request('POST', '/auth/register', 201, credentials)['role'], 'CUSTOMER')
         token = self.request('POST', '/auth/login', 200, credentials)['accessToken']
         return credentials, token

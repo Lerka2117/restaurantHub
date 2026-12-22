@@ -1,0 +1,16 @@
+{
+  "id": "/mobile.html",
+  "name": "RestaurantHub — самовывоз",
+  "short_name": "RestaurantHub",
+  "lang": "ru",
+  "description": "Каталог ресторанов, корзина и заказы самовывоза",
+  "start_url": "/mobile.html",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#14392d",
+  "background_color": "#f7f5ed",
+  "icons": [
+    {"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

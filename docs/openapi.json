@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "RestaurantHub API",
-    "version": "0.7.0",
-    "description": "Реализованная клиентская часть API ЛР №7. Онлайн-оплата и возврат выполняются только как имитация."
+    "version": "0.8.0",
+    "description": "RestaurantHub ЛР №8. Самовывоз, управление меню и ресторанами, очередь заказов и аналитика. Оплата учебная."
   },
   "servers": [
     {
@@ -1063,6 +1063,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 250
+                  },
+                  "unpaidOnly": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Ограничить отмену неоплаченными заказами, как в MCP."
                   }
                 },
                 "required": [
@@ -1191,6 +1196,1349 @@
           }
         }
       }
+    },
+    "/payments/callback": {
+      "post": {
+        "operationId": "uc11",
+        "summary": "Подтвердить платёж",
+        "description": "Сверка уже проведённого учебного платежа. Доступна при настроенном PAYMENT_CALLBACK_TOKEN. Значение providerRef — demo-<номер заказа>.",
+        "x-role": "provider",
+        "security": [
+          {
+            "paymentToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "received": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "received"
+                  ]
+                },
+                "example": {
+                  "received": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "providerRef": {
+                    "type": "string"
+                  },
+                  "orderId": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "providerRef",
+                  "orderId",
+                  "status",
+                  "amount"
+                ]
+              },
+              "example": {
+                "providerRef": "demo-001",
+                "orderId": 1,
+                "status": "SUCCESS",
+                "amount": 25.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/orders": {
+      "get": {
+        "operationId": "uc12",
+        "summary": "Очередь заказов",
+        "description": "Роль: EMPLOYEE",
+        "x-role": "EMPLOYEE",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "total": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "total"
+                    ]
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "status": "PAID",
+                    "total": 25.0
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/status": {
+      "patch": {
+        "operationId": "uc13",
+        "summary": "Изменить статус",
+        "description": "Роль: EMPLOYEE",
+        "x-role": "EMPLOYEE",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "status": "ACCEPTED"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "example": {
+                "status": "ACCEPTED"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/menu": {
+      "post": {
+        "operationId": "uc15",
+        "summary": "Добавить блюдо",
+        "description": "Роль: ADMIN",
+        "x-role": "ADMIN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "categoryId": {
+                      "type": "integer"
+                    },
+                    "restaurantId": {
+                      "type": "integer"
+                    },
+                    "ingredients": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "categoryId",
+                    "restaurantId",
+                    "ingredients",
+                    "price"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Паста",
+                  "categoryId": 1,
+                  "restaurantId": 1,
+                  "ingredients": "Томаты, паста",
+                  "price": 12.5
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "categoryId": {
+                    "type": "integer"
+                  },
+                  "restaurantId": {
+                    "type": "integer"
+                  },
+                  "ingredients": {
+                    "type": "string"
+                  },
+                  "price": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name",
+                  "categoryId",
+                  "restaurantId",
+                  "ingredients",
+                  "price"
+                ]
+              },
+              "example": {
+                "name": "Паста",
+                "categoryId": 1,
+                "restaurantId": 1,
+                "ingredients": "Томаты, паста",
+                "price": 12.5
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/menu/{id}": {
+      "put": {
+        "operationId": "uc16",
+        "summary": "Изменить позицию меню",
+        "description": "Роль: ADMIN",
+        "x-role": "ADMIN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "price",
+                    "available"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "price": 12.5,
+                  "available": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "number"
+                  },
+                  "available": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "price",
+                  "available"
+                ]
+              },
+              "example": {
+                "price": 12.5,
+                "available": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/restaurants": {
+      "post": {
+        "operationId": "uc17",
+        "summary": "Добавить ресторан",
+        "description": "Роль: ADMIN",
+        "x-role": "ADMIN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "hours": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "address",
+                    "hours"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Паста",
+                  "address": "Минск, учебный адрес",
+                  "hours": "10:00–22:00"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "hours": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address",
+                  "hours"
+                ]
+              },
+              "example": {
+                "name": "Паста",
+                "address": "Минск, учебный адрес",
+                "hours": "10:00–22:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/restaurants/{id}": {
+      "patch": {
+        "operationId": "uc18",
+        "summary": "Опубликовать ресторан",
+        "description": "Роль: ADMIN",
+        "x-role": "ADMIN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "published": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "published"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "published": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "published": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "published"
+                ]
+              },
+              "example": {
+                "published": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/restaurants": {
+      "get": {
+        "operationId": "uc19",
+        "summary": "Сравнить рестораны",
+        "description": "Роль: MANAGER,ADMIN",
+        "x-role": "MANAGER,ADMIN",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "restaurantId": {
+                        "type": "integer"
+                      },
+                      "revenue": {
+                        "type": "number"
+                      },
+                      "completedOrders": {
+                        "type": "integer"
+                      },
+                      "averageCheck": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "restaurantId",
+                      "revenue",
+                      "completedOrders",
+                      "averageCheck"
+                    ]
+                  }
+                },
+                "example": [
+                  {
+                    "restaurantId": 1,
+                    "revenue": 25.0,
+                    "completedOrders": 1,
+                    "averageCheck": 25.0
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректные данные",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "400",
+                  "message": "Некорректные данные"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет аутентификации",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "401",
+                  "message": "Нет аутентификации"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "403",
+                  "message": "Нет прав"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "404",
+                  "message": "Не найдено"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт состояния",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "409",
+                  "message": "Конфликт состояния"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Временно недоступно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "503",
+                  "message": "Временно недоступно"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Просмотреть текущий аккаунт",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Текущий аккаунт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "role"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Завершить текущую сессию",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Сессия завершена"
+          },
+          "401": {
+            "description": "Отсутствует корректный токен"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1199,6 +2547,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Непрозрачный токен учебной сессии из POST /auth/login"
+      },
+      "paymentToken": {
+        "type": "apiKey",
+        "name": "X-Payment-Token",
+        "in": "header"
       }
     },
     "schemas": {

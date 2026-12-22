@@ -9,7 +9,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,12 +20,10 @@ class Accounts {
     record Credentials(@NotBlank @Email @Size(max = 254) String email,
                        @NotBlank @Size(min = 8, max = 72) String password) {}
     record Customer(long id, String email, String role) {}
-    private record Session(long customerId, Instant expiresAt) {}
     private record Stored(long id, String hash) {}
 
     private final JdbcTemplate db;
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
-    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final String unusedPasswordHash = passwords.encode(UUID.randomUUID().toString());
 
     Accounts(JdbcTemplate db) {
@@ -52,7 +49,7 @@ class Accounts {
 
     Map<String, String> login(Credentials input) {
         validatePassword(input);
-        var account = db.query("SELECT id,password_hash FROM customer WHERE email = ? AND role = 'CUSTOMER'",
+        var account = db.query("SELECT id,password_hash FROM customer WHERE email = ?",
                 (row, n) -> new Stored(row.getLong(1), row.getString(2)),
                 input.email().toLowerCase(Locale.ROOT)).stream().findFirst();
         boolean matches = passwords.matches(input.password(), account.map(Stored::hash).orElse(unusedPasswordHash));
@@ -60,18 +57,43 @@ class Accounts {
             throw new ApiFailure(401, "Неверная почта или пароль");
         }
         Instant now = Instant.now();
-        sessions.entrySet().removeIf(entry -> !entry.getValue().expiresAt().isAfter(now));
+        db.update("DELETE FROM customer_session WHERE expires_at <= now()");
         String token = UUID.randomUUID().toString();
-        sessions.put(token, new Session(account.get().id(), now.plus(2, ChronoUnit.HOURS)));
+        db.update("INSERT INTO customer_session(token,customer_id,expires_at) VALUES (?,?,?)",
+            UUID.fromString(token), account.get().id(), java.sql.Timestamp.from(now.plus(2, ChronoUnit.HOURS)));
         return Map.of("accessToken", token, "tokenType", "Bearer");
     }
 
-    long requireCustomer(String header) {
-        Session session = header != null && header.startsWith("Bearer ") ? sessions.get(header.substring(7)) : null;
-        if (session == null || !session.expiresAt().isAfter(Instant.now())) {
-            throw new ApiFailure(401, "Войдите в аккаунт");
+    Customer require(String header, String... roles) {
+        UUID token = token(header);
+        Customer account = db.query("""
+            SELECT c.id,c.email,c.role FROM customer_session s JOIN customer c ON c.id=s.customer_id
+            WHERE s.token=? AND s.expires_at>now()
+            """, (row, n) -> new Customer(row.getLong(1), row.getString(2), row.getString(3)), token)
+            .stream().findFirst().orElseThrow(() -> new ApiFailure(401, "Войдите в аккаунт"));
+        if (roles.length > 0 && !java.util.List.of(roles).contains(account.role())) {
+            throw new ApiFailure(403, "Недостаточно прав");
         }
-        return session.customerId();
+        return account;
+    }
+
+    long requireCustomer(String header) {
+        return require(header, "CUSTOMER").id();
+    }
+
+    void logout(String header) {
+        db.update("DELETE FROM customer_session WHERE token=?", token(header));
+    }
+
+    private UUID token(String header) {
+        if (header != null && header.startsWith("Bearer ") && header.length() == 43) {
+            try {
+                return UUID.fromString(header.substring(7));
+            } catch (IllegalArgumentException ignored) {
+                // Invalid input is handled consistently with an expired session.
+            }
+        }
+        throw new ApiFailure(401, "Войдите в аккаунт");
     }
 
     private void validatePassword(Credentials input) {

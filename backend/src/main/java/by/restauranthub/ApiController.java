@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 class ApiController {
     record NewOrder(@Min(1) long cartId) {}
     record Pay(@NotBlank @Size(max = 20) String method) {}
-    record Cancel(@NotBlank @Size(max = 250) String reason) {}
+    record Cancel(@NotBlank @Size(max = 250) String reason, Boolean unpaidOnly) {}
 
     private static final String AUTH = "Authorization";
     private final Accounts accounts;
@@ -55,6 +55,17 @@ class ApiController {
     @PostMapping("/auth/login")
     Map<String, String> login(@Valid @RequestBody Accounts.Credentials credentials) {
         return accounts.login(credentials);
+    }
+
+    @GetMapping("/auth/me")
+    Accounts.Customer me(@RequestHeader(value = AUTH, required = false) String token) {
+        return accounts.require(token);
+    }
+
+    @PostMapping("/auth/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logout(@RequestHeader(value = AUTH, required = false) String token) {
+        accounts.logout(token);
     }
 
     @GetMapping("/restaurants")
@@ -116,6 +127,6 @@ class ApiController {
     @PostMapping("/orders/{id}/cancel")
     Checkout.Cancellation cancel(@RequestHeader(value = AUTH, required = false) String token,
                                  @PathVariable long id, @Valid @RequestBody Cancel cancellation) {
-        return checkout.cancel(accounts.requireCustomer(token), id, cancellation.reason());
+        return checkout.cancel(accounts.requireCustomer(token), id, cancellation.reason(), Boolean.TRUE.equals(cancellation.unpaidOnly()));
     }
 }

@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RestaurantHub — подключение MCP</title></head>
+<body><main><h1>Подключение помощника RestaurantHub</h1><p>Используйте локальный MCP-сервер проекта. Для доступа к заказам создайте отдельный токен своего учебного аккаунта и передайте его через переменную среды RH_ACCESS_TOKEN. Не добавляйте токен в репозиторий или текст запроса.</p>
+<h2>Запуск</h2><ol><li>На компьютере запустите PostgreSQL через Docker Compose, установите зависимости из mcp/requirements.txt.</li><li>Для просмотра каталога запустите <code>python mcp/server.py</code>. Для визуальной проверки используйте официальный MCP Inspector.</li><li>В клиенте с поддержкой MCP укажите транспорт stdio, имя команды python и путь к mcp/server.py.</li></ol>
+<p><a href="https://github.com/Lerka2117/restaurantHub/tree/lab8/mcp">Исходники и конфигурация MCP</a></p><p><a href="/#agent">Вернуться к приложению</a></p></main></body></html>

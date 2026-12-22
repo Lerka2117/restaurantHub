@@ -115,22 +115,23 @@ class Checkout {
             throw new ApiFailure(400, "Поддерживается только учебный способ DEMO");
         }
         lockCustomer(customerId);
-        Order order = detail(customerId, orderId);
+        Order order = lockOrder(customerId, orderId);
         if (!"PENDING_PAYMENT".equals(order.status())) {
             throw new ApiFailure(409, "Этот заказ нельзя оплатить");
         }
         Long id = db.queryForObject("""
-            INSERT INTO payment(order_id,amount,status) VALUES (?,?,'SUCCESS') RETURNING id
-            """, Long.class, orderId, order.total());
+            INSERT INTO payment(order_id,amount,status,provider_ref) VALUES (?,?,'SUCCESS',?) RETURNING id
+            """, Long.class, orderId, order.total(), "demo-" + orderId);
         db.update("UPDATE orders SET status='PAID' WHERE id=?", orderId);
-        return new Payment(id, "SUCCESS", order.total(), "/?order=" + orderId);
+        return new Payment(id, "SUCCESS", order.total(), "/api/v1/orders/" + orderId);
     }
 
     @Transactional
-    Cancellation cancel(long customerId, long orderId, String reason) {
+    Cancellation cancel(long customerId, long orderId, String reason, boolean unpaidOnly) {
         lockCustomer(customerId);
-        Order order = detail(customerId, orderId);
-        if (!Set.of("PENDING_PAYMENT", "PAID").contains(order.status())) {
+        Order order = lockOrder(customerId, orderId);
+        if (!Set.of("PENDING_PAYMENT", "PAID").contains(order.status())
+                || (unpaidOnly && !"PENDING_PAYMENT".equals(order.status()))) {
             throw new ApiFailure(409, "Этот заказ нельзя отменить");
         }
         String refundStatus = "NOT_REQUIRED";
@@ -144,6 +145,13 @@ class Checkout {
         }
         db.update("UPDATE orders SET status='CANCELLED',cancel_reason=? WHERE id=?", reason.strip(), orderId);
         return new Cancellation(orderId, "CANCELLED", refundStatus);
+    }
+
+    private Order lockOrder(long customerId, long orderId) {
+        return db.query("""
+            SELECT id,status,total,restaurant_id FROM orders WHERE customer_id=? AND id=? FOR UPDATE
+            """, (row, n) -> new Order(row.getLong(1), row.getString(2), row.getBigDecimal(3), row.getLong(4)),
+            customerId, orderId).stream().findFirst().orElseThrow(() -> new ApiFailure(404, "Заказ не найден"));
     }
 
     private CartHead cartHead(long customerId) {

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: restauranthub-lab7
+    name: restauranthub-lab8
     runtime: docker
     plan: free
     autoDeployTrigger: checksPass
@@ -8,18 +8,18 @@ services:
     envVars:
       - key: RENDER_DATABASE_URL
         fromDatabase:
-          name: restauranthub-lab7-db
+          name: restauranthub-lab8-db
           property: connectionString
       - key: DB_USER
         fromDatabase:
-          name: restauranthub-lab7-db
+          name: restauranthub-lab8-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: restauranthub-lab7-db
+          name: restauranthub-lab8-db
           property: password
 databases:
-  - name: restauranthub-lab7-db
+  - name: restauranthub-lab8-db
     databaseName: restauranthub
     postgresMajorVersion: "17"
     plan: free

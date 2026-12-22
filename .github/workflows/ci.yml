@@ -36,15 +36,22 @@ jobs:
       - run: npm ci --prefix frontend
       - run: npm --prefix frontend run lint
       - run: npm --prefix frontend test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r mcp/requirements.txt
+      - run: python -m py_compile mcp/server.py
       - run: bash scripts/verify-backend.sh
+        env:
+          RH_TEST_DSN: postgresql://restauranthub:local-development@127.0.0.1:5547/restauranthub
   build:
     needs: quality-and-tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --tag restauranthub-lab7:ci .
-      - run: docker save restauranthub-lab7:ci -o restauranthub-lab7.tar
+      - run: docker build --tag restauranthub-lab8:ci .
+      - run: docker save restauranthub-lab8:ci -o restauranthub-lab8.tar
       - uses: actions/upload-artifact@v4
         with:
-          name: restauranthub-lab7-image
-          path: restauranthub-lab7.tar
+          name: restauranthub-lab8-image
+          path: restauranthub-lab8.tar

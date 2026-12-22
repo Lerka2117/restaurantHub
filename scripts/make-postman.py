@@ -58,9 +58,9 @@ items = [
     request('Корзина без авторизации','GET','/cart',401),
 ]
 collection = {
-    'info':{'name':'RestaurantHub — ЛР №7','schema':'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
+    'info':{'name':'RestaurantHub — ЛР №8','schema':'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable':[{'key':k,'value':v} for k,v in {
-        'baseUrl':'http://127.0.0.1:8080/api/v1','email':'','password':'lab7-fixture-pass',
+        'baseUrl':'http://127.0.0.1:8088/api/v1','email':'','password':'lab8-fixture-pass',
         'accessToken':'','cartId':'','orderId':'','requestKey':'',
     }.items()],
     'item':items

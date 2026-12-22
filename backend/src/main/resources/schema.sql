@@ -78,3 +78,10 @@ CREATE TABLE IF NOT EXISTS refund (
 );
 CREATE INDEX IF NOT EXISTS orders_restaurant_status ON orders(restaurant_id,status);
 CREATE INDEX IF NOT EXISTS orders_customer_date ON orders(customer_id,created_at);
+
+CREATE TABLE IF NOT EXISTS customer_session (
+    token UUID PRIMARY KEY,
+    customer_id BIGINT NOT NULL REFERENCES customer(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS customer_session_expiry ON customer_session(expires_at);

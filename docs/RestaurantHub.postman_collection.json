@@ -1,12 +1,12 @@
 {
   "info": {
-    "name": "RestaurantHub — ЛР №7",
+    "name": "RestaurantHub — ЛР №8",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:8080/api/v1"
+      "value": "http://127.0.0.1:8088/api/v1"
     },
     {
       "key": "email",
@@ -14,7 +14,7 @@
     },
     {
       "key": "password",
-      "value": "lab7-fixture-pass"
+      "value": "lab8-fixture-pass"
     },
     {
       "key": "accessToken",

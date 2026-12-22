@@ -15,7 +15,7 @@ RUN mvn -B -ntp clean package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN groupadd --system restaurant && useradd --system --gid restaurant restaurant
-COPY --from=java-build /app/target/restaurant-hub-0.7.0.jar /app/restaurant-hub.jar
+COPY --from=java-build /app/target/restaurant-hub-0.8.0.jar /app/restaurant-hub.jar
 USER restaurant
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/restaurant-hub.jar"]
