@@ -5,3 +5,7 @@
 **/dist/
 backend/src/main/resources/static/
 work/
+tests/.browsers/
+tests/artifacts/
+tests/.env
+evidence/

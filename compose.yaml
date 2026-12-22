@@ -1,4 +1,4 @@
-name: restauranthub-lab8
+name: restauranthub-lab9
 services:
   db:
     image: postgres:17-alpine
@@ -7,9 +7,9 @@ services:
       POSTGRES_USER: restauranthub
       POSTGRES_PASSWORD: local-development
     ports:
-      - "127.0.0.1:5548:5432"
+      - "127.0.0.1:5549:5432"
     volumes:
-      - lab8-data:/var/lib/postgresql/data
+      - lab9-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U restauranthub -d restauranthub"]
       interval: 3s
@@ -26,6 +26,6 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8088:8080"
+      - "127.0.0.1:8089:8080"
 volumes:
-  lab8-data:
+  lab9-data:

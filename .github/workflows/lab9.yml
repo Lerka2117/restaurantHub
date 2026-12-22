@@ -1,0 +1,33 @@
+name: RestaurantHub Lab 9
+on:
+  push:
+    branches: [lab9]
+  pull_request:
+    branches: [main, lab9]
+permissions:
+  contents: read
+jobs:
+  quality-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix frontend
+      - run: npm --prefix frontend run lint
+      - run: npm --prefix frontend test
+      - run: docker compose up -d --wait --build
+      - run: curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8089/api/v1/health
+      - run: npm ci --prefix tests
+      - run: npx playwright install --with-deps chromium firefox
+        working-directory: tests
+      - run: npm test -- --project=chromium
+        working-directory: tests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-reports
+          path: tests/artifacts/
+      - run: docker compose down -v
+        if: always()

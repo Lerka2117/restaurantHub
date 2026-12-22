@@ -1,0 +1,19 @@
+{
+  "name": "restauranthub-qa",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report artifacts/html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.58.2",
+    "ajv": "8.20.0"
+  },
+  "private": true
+}
