@@ -49,7 +49,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --tag restauranthub-lab8:ci .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm --prefix frontend run build
+      - name: Package verified sources
+        run: |
+          mkdir -p backend/src/main/resources/static
+          cp -R frontend/dist/. backend/src/main/resources/static/
+          cp docs/openapi.json backend/src/main/resources/static/
+          mvn -B -ntp -f backend/pom.xml clean package
+      - run: docker build --file scripts/Dockerfile.ci --tag restauranthub-lab8:ci backend/target
       - run: docker save restauranthub-lab8:ci -o restauranthub-lab8.tar
       - uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,7 @@
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd --system restaurant && useradd --system --gid restaurant restaurant
+COPY restaurant-hub-0.8.0.jar /app/restaurant-hub.jar
+USER restaurant
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/restaurant-hub.jar"]
